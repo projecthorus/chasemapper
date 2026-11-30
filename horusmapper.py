@@ -520,7 +520,14 @@ def predictorThread():
 
     while predictor_thread_running:
         run_prediction()
-        for i in range(int(chasemapper_config["pred_update_rate"])):
+
+        _pred_sleep_time = int(chasemapper_config["pred_update_rate"])
+        # Clip predictor update time to 30 seconds if using online predictions.
+        if not chasemapper_config["offline_predictions"]:
+            if _pred_sleep_time < 30:
+                _pred_sleep_time = 30
+
+        for i in range(_pred_sleep_time):
             time.sleep(1)
             if predictor_thread_running == False:
                 break

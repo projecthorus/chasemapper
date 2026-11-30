@@ -32,7 +32,7 @@ default_config = {
     "pred_desc_rate": 6.0,
     "pred_burst": 28000,
     "show_abort": True,  # Show a prediction of an 'abort' paths (i.e. if the balloon bursts *now*)
-    "pred_update_rate": 15,  # Update predictor every 15 seconds.
+    "pred_update_rate": 30,  # Update predictor every 15 seconds.
     # Range Rings
     "range_rings_enabled": False,
     "range_ring_quantity": 5,
@@ -243,6 +243,12 @@ def parse_config_file(filename):
     except:
         logging.info("Missing DoA Confidence Threshold Setting, using default (4.0)")
         chase_config["doa_confidence_threshold"] = 4.0
+
+    try:
+        chase_config["pred_update_rate"] = config.getfloat("predictor", "pred_update_rate")
+    except:
+        logging.info("Missing pred_update_rate setting, using default of 30 seconds.")
+        chase_config["pred_update_rate"] = 30
 
     # Telemetry Source Profiles
 

@@ -128,7 +128,7 @@ stadia_api_key = none
 # Optionally, you can enable offline predictions below.
 [predictor]
 # Enable Predictor (True/False) - This can also be enabled from the web client.
-predictor_enabled = True
+predictor_enabled = False
 
 # Predictor defaults - these can also be modified at runtime in the web interface.
 default_burst = 30000
@@ -165,6 +165,11 @@ gfs_directory = ./gfs/
 # model_download = python3 -m cusfpredict.gfs --lat=-33 --lon=139 --latdelta=10 --londelta=10 -f 24 -m 0p50 -o gfs
 # The gfs directory (above) will be cleared of all data files once the new model is downloaded.
 model_download = none
+
+# Prediction Update rate - how often to run predictions
+# This value will be clipped to a minimum of 30 seconds if using online predictions.
+# If you want faster prediction updates, use offline predictions.
+pred_update_rate = 30
 
 
 #
