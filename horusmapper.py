@@ -598,6 +598,7 @@ def run_prediction():
 
         if _current_pos["is_descending"]:
             _desc_rate = _current_pos["landing_rate"]
+            logging.info(f"Estimated landing descent rate: {_desc_rate} m/s.")
         else:
             _desc_rate = chasemapper_config["pred_desc_rate"]
 
@@ -761,6 +762,7 @@ def run_prediction():
                 "burst": current_payloads[_payload]["burst"],
                 "abort_path": current_payloads[_payload]["abort_path"],
                 "abort_landing": current_payloads[_payload]["abort_landing"],
+                "landing_rate": _desc_rate
             }
             flask_emit_event("predictor_update", _client_data)
 

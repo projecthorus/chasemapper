@@ -8,6 +8,7 @@
 #   Copyright (C) 2020  Mark Jessop <vk5qi@rfhead.net>
 #   Released under GNU GPL v3 or later
 #
+import chasemapper
 import datetime
 import logging
 import pytz
@@ -60,8 +61,12 @@ def get_tawhiri_prediction(
 
     logging.debug("Tawhiri - Requesting prediction using parameters: %s" % str(_params))
 
+    headers = {
+        "User-Agent": "chasemapper-" + chasemapper.__version__,
+    }
+
     try:
-        _r = requests.get(TAWHIRI_API_URL, params=_params, timeout=timeout)
+        _r = requests.get(TAWHIRI_API_URL, params=_params, timeout=timeout, headers=headers)
 
         _json = _r.json()
 
