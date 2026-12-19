@@ -20,7 +20,7 @@ import os.path
 import pytz
 import time
 import traceback
-from threading import Thread
+from threading import Lock, Thread
 from datetime import datetime, timedelta, timezone
 UTC = timezone.utc
 from dateutil.parser import parse
@@ -54,6 +54,22 @@ app.jinja_env.auto_reload = True
 
 # SocketIO instance
 socketio = SocketIO(app)
+connected_clients = set()
+clients_lock = Lock()
+
+
+@socketio.on("connect", namespace="/chasemapper")
+def client_connect(auth=None):
+    with clients_lock:
+        connected_clients.add(flask.request.sid)
+        logging.debug("Connected clients: %d", len(connected_clients))
+
+
+@socketio.on("disconnect", namespace="/chasemapper")
+def client_disconnect(reason=None):
+    with clients_lock:
+        connected_clients.discard(flask.request.sid)
+        logging.debug("Connected clients: %d", len(connected_clients))
 
 
 # Chase Logger Instance (Initialised in main)
@@ -573,6 +589,12 @@ def run_prediction():
     ):
         if (datetime.now(UTC) + timedelta(hours=4)) > predictor_model_end:
             fallback_to_tawhiri("GFS data expired")
+
+    if predictor == "Tawhiri":
+        with clients_lock:
+            if not connected_clients:
+                #logging.debug("Skipping Tawhiri prediction - no connected clients.")
+                return
 
     # Set the semaphore so we don't accidentally kill the predictor object while it's running.
     predictor_semaphore = True
