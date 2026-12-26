@@ -617,8 +617,7 @@ def run_prediction():
         ]
         if current_payload_tracks[_payload].length() <= 1:
             logging.info(
-                "Only %i point in this payload's track, skipping prediction.",
-                current_payload_tracks[_payload].length(),
+                "Only %d points in this payload's track, skipping prediction." % current_payload_tracks[_payload].length()
             )
             continue
 
